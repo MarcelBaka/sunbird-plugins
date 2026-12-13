@@ -300,7 +300,7 @@ struct ViewIconsPlus;
    tags: Hook,
    settings: Options,
    description: "Adds View Avatar, View Banner and View Icon to the context menus of people and servers (Desktop)",
-   version: "1.0.0",
+   version: "1.0.1",
    author: "MarcelBaka",
 )]
 impl Plugin for ViewIconsPlus {
