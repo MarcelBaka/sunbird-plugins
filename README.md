@@ -4,7 +4,7 @@ Prebuilt [Sunbird](https://github.com/sunbird-tools/sunbird) plugins.
 
 | File | Version | Description |
 |---|---|---|
-| [`read-all.wasm`](read-all.wasm) | 1.2.0 | Adds a "Read All" button under Home in the server list that marks every server as read (desktop only) |
+| [`read-all.wasm`](read-all.wasm) | 1.3.2 | Adds a "Read All" button under Home in the server list that marks every server as read, including channels never opened (desktop only) |
 | [`message-logger.wasm`](message-logger.wasm) | 0.4.17 | Keeps deleted messages and edit history. Deleted messages get a red "Deleted · time" line but no red background |
 | [`view-icons-plus.wasm`](view-icons-plus.wasm) | 1.0.1 | Adds "View Avatar" and "View Banner" to a person's context menu and "View Icon" and "View Banner" to a server's, like Vencord's ViewIcons (desktop only) |
 
@@ -37,11 +37,21 @@ SHA-256: `9b23c11d5e52ddec4e24816d7fd80d87141ceab63a8a22845a7b210baffc9062`
 
 ## read-all
 
-`read-all` is written by acasamit and toxin.zero as part of Sunbird. This file is the unmodified version 1.2.0
-published at `https://assets.sunbird.tools/plugins/read-all.wasm`. Its source is in [`read-all/`](read-all), copied from
-[sunbird-tools/sunbird@2282a20f](https://github.com/sunbird-tools/sunbird/tree/2282a20fdf4fae8c2e643df545e6d4b140d5b497/plugins/read-all).
+`read-all` is written by acasamit and toxin.zero as part of Sunbird. This build, 1.3.2 in [`read-all/`](read-all), is based on
+1.2.0 from [sunbird-tools/sunbird@2282a20f](https://github.com/sunbird-tools/sunbird/tree/2282a20fdf4fae8c2e643df545e6d4b140d5b497/plugins/read-all)
+and fixes servers that 1.2.0 leaves unread:
 
-SHA-256: `43af966b60242c812ad8a2914249bd0047b255686bcbb191e35f1cfd911a3f42`
+- It acks every unread channel itself with `/read-states/ack-bulk`, 100 at a time, like Vencord's
+  ReadAllNotificationsButton, instead of relying only on the server menu's Mark As Read. That still runs afterwards
+  so the server list updates at once.
+- It finds channels never opened, which have no read state: they count as unread when their last message is newer
+  than the day you joined the server.
+- It acks up to the newer of the channel's and the read state's last message, since the cached channel can lag
+  behind and acking it would leave newer messages unread.
+- It waits out rate limits, and splits a batch Discord refuses until only the channels it refuses are left out.
+  The toast says how many were refused and why.
+
+SHA-256: `4c77574c5a0475b666615a2585b7bc85aca1d6c66a3ba22e109b51f8f444e6f1`
 
 ## message-logger
 
