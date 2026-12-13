@@ -8,7 +8,7 @@ Prebuilt [Sunbird](https://github.com/sunbird-tools/sunbird) plugins.
 | [`message-logger.wasm`](message-logger.wasm) | 0.4.17 | Keeps deleted messages and edit history. Deleted messages get a red "Deleted · time" line but no red background |
 | [`fakenitro.wasm`](fakenitro.wasm) | 0.7.8 | Unlocks Nitro stream quality, themes and app icons, sends custom emojis and stickers as links, and renders fake emojis, stickers and GIFs as real ones |
 | [`platform-indicators.wasm`](platform-indicators.wasm) | 1.0.2 | Shows which devices people are online from: desktop, mobile, web or console |
-| [`view-icons-plus.wasm`](view-icons-plus.wasm) | 1.0.1 | Adds "View Avatar" and "View Banner" to a person's context menu and "View Icon" and "View Banner" to a server's, like Vencord's ViewIcons (desktop only) |
+| [`view-icons-plus.wasm`](view-icons-plus.wasm) | 1.0.2 | Adds "View Avatar" and "View Banner" to a person's context menu and "View Icon" and "View Banner" to a server's, like Vencord's ViewIcons (desktop only) |
 
 ## Requirements
 
@@ -39,9 +39,11 @@ Animated avatars, icons and banners open as GIF. A person without an avatar gets
 | Image format | PNG | Format for still images: PNG, WebP or JPG |
 | Image size | 1024 | 256, 512, 1024, 2048 or 4096 |
 
-It reads `/users/{id}` and `/guilds/{id}` through Discord's own session (the `discord_read` grant) to find the picture.
+It finds avatars, server icons and server banners in Discord's local cache (the `gateway` grant). A person's banner is
+rarely cached, so it asks `/users/{id}/profile`, then `/users/{id}`, through Discord's own session (the `discord_read`
+grant). If that fails, the toast says why.
 
-SHA-256: `9b23c11d5e52ddec4e24816d7fd80d87141ceab63a8a22845a7b210baffc9062`
+SHA-256: `8e17f3cf67d096703ae40b941f146ee6c2c6a29c021f9d1ae4e166c1488a64b6`
 
 ## read-all
 

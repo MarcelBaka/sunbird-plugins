@@ -8,6 +8,10 @@ use std::cell::RefCell;
 use exports::sunbird::plugin::ui_handler::Event;
 use sunbird::plugin::{
    discord::get as discord_get,
+   stores::{
+      Cell,
+      sql,
+   },
    json::Value,
    log::{
       Level,
@@ -159,35 +163,100 @@ fn display_name(user: &Value) -> String {
       .unwrap_or_else(|| "User".to_owned())
 }
 
+/// Row `id` of `table` in Discord's cache, whose keys are ids padded to 20
+/// digits, as JSON.
+async fn cached(table: &str, id: u64) -> Option<Value> {
+   let rows = sql(
+      format!("SELECT CAST(v AS TEXT) FROM {table} WHERE k = ?"),
+      vec![format!("{id:020}")],
+   )
+   .await
+   .ok()?;
+   match rows.rows.first()?.first()? {
+      Cell::Text(json) => Value::parse(json),
+      Cell::Blob(bytes) => Value::parse(&String::from_utf8_lossy(bytes)),
+      _ => None,
+   }
+}
+
+/// The person `id`, from the cache, else from the API.
+async fn user(id: u64) -> Result<Value, String> {
+   match cached("users", id).await {
+      Some(user) => Ok(user),
+      None => fetch(&format!("/users/{id}")).await,
+   }
+}
+
+/// Server `id`'s properties (name, icon, banner), from the cache, else from
+/// the API.
+async fn guild(id: u64) -> Result<Value, String> {
+   if let Some(properties) = cached("guilds", id).await.and_then(|guild| guild.get("properties")) {
+      return Ok(properties);
+   }
+   fetch(&format!("/guilds/{id}")).await
+}
+
+fn default_avatar(id: u64) -> String {
+   // Discord's default avatars, picked the way the client does for new
+   // usernames.
+   format!("{CDN}/embed/avatars/{}.png", (id >> 22) % 6)
+}
+
 /// The picture for `hook` on person or server `id`, with a page title, or
 /// `None` when there is none.
 async fn resolve(hook: Hook, id: u64) -> Result<Option<(String, String, Kind)>, String> {
    match hook {
       Hook::UserAvatar => {
-         let user = fetch(&format!("/users/{id}")).await?;
-         let name = display_name(&user);
-         let url = match text(&user, "avatar") {
-            Some(hash) => cdn_url("avatars", id, &hash),
-            // Discord's default avatars, picked the way the client does for
-            // new usernames.
-            None => format!("{CDN}/embed/avatars/{}.png", (id >> 22) % 6),
+         // An avatar always opens: Discord's default one when the person
+         // can't be read.
+         let (name, url) = match user(id).await {
+            Ok(user) => {
+               let url = text(&user, "avatar")
+                  .map_or_else(|| default_avatar(id), |hash| cdn_url("avatars", id, &hash));
+               (display_name(&user), url)
+            },
+            Err(err) => {
+               write(Level::Warn, &format!("view-icons-plus: user {id}: {err}"));
+               ("User".to_owned(), default_avatar(id))
+            },
          };
          Ok(Some((format!("{name} · Avatar"), url, Kind::Avatar)))
       },
       Hook::UserBanner => {
-         let user = fetch(&format!("/users/{id}")).await?;
-         let name = display_name(&user);
-         let mut hash = text(&user, "banner");
+         let cached_user = cached("users", id).await;
+         let mut name = cached_user.as_ref().map(display_name);
+         let mut hash = cached_user.as_ref().and_then(|user| text(user, "banner"));
+         let mut error = None;
          if hash.is_none() {
-            // `/users/{id}` leaves the banner out for some people; the
-            // profile carries it.
-            if let Ok(profile) = fetch(&format!("/users/{id}/profile")).await {
-               hash = profile
-                  .get("user")
-                  .and_then(|user| text(&user, "banner"))
-                  .or_else(|| profile.get("user_profile").and_then(|p| text(&p, "banner")));
+            // The cache rarely holds banners; the profile does.
+            match fetch(&format!("/users/{id}/profile")).await {
+               Ok(profile) => {
+                  let user = profile.get("user");
+                  if name.is_none() {
+                     name = user.as_ref().map(display_name);
+                  }
+                  hash = user
+                     .as_ref()
+                     .and_then(|user| text(user, "banner"))
+                     .or_else(|| profile.get("user_profile").and_then(|p| text(&p, "banner")));
+               },
+               Err(err) => error = Some(err),
             }
          }
+         if hash.is_none() && error.is_some() {
+            match fetch(&format!("/users/{id}")).await {
+               Ok(user) => {
+                  name = name.or_else(|| Some(display_name(&user)));
+                  hash = text(&user, "banner");
+                  error = None;
+               },
+               Err(err) => error = Some(err),
+            }
+         }
+         if let Some(err) = error {
+            return Err(err);
+         }
+         let name = name.unwrap_or_else(|| "User".to_owned());
          Ok(hash.map(|hash| {
             (
                format!("{name} · Banner"),
@@ -197,7 +266,7 @@ async fn resolve(hook: Hook, id: u64) -> Result<Option<(String, String, Kind)>, 
          }))
       },
       Hook::GuildIcon | Hook::GuildBanner => {
-         let guild = fetch(&format!("/guilds/{id}")).await?;
+         let guild = guild(id).await?;
          let name = text(&guild, "name").unwrap_or_else(|| "Server".to_owned());
          let (key, folder, label, kind) = if hook == Hook::GuildIcon {
             ("icon", "icons", "Icon", Kind::Icon)
@@ -296,11 +365,11 @@ struct ViewIconsPlus;
 
 #[sunbird_sdk::plugin(
    platform: "desktop",
-   grants: [discord_read],
+   grants: [discord_read, gateway],
    tags: Hook,
    settings: Options,
    description: "Adds View Avatar, View Banner and View Icon to the context menus of people and servers (Desktop)",
-   version: "1.0.1",
+   version: "1.0.2",
    author: "MarcelBaka",
 )]
 impl Plugin for ViewIconsPlus {
@@ -341,7 +410,8 @@ impl Plugin for ViewIconsPlus {
          },
          Err(err) => {
             write(Level::Warn, &format!("view-icons-plus: {err}"));
-            toast("Couldn't load the image");
+            let reason: String = err.chars().take(80).collect();
+            toast(&format!("Couldn't load the image ({reason})"));
          },
       }
    }
