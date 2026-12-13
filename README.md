@@ -5,6 +5,7 @@ Prebuilt [Sunbird](https://github.com/sunbird-tools/sunbird) plugins.
 | File | Version | Description |
 |---|---|---|
 | [`read-all.wasm`](read-all.wasm) | 1.2.0 | Adds a "Read All" button under Home in the server list that marks every server as read (desktop only) |
+| [`message-logger.wasm`](message-logger.wasm) | 0.4.17 | Keeps deleted messages and edit history. Deleted messages get a red "Deleted · time" line but no red background |
 | [`view-icons-plus.wasm`](view-icons-plus.wasm) | 1.0.1 | Adds "View Avatar" and "View Banner" to a person's context menu and "View Icon" and "View Banner" to a server's, like Vencord's ViewIcons (desktop only) |
 
 ## Requirements
@@ -41,6 +42,15 @@ published at `https://assets.sunbird.tools/plugins/read-all.wasm`. Its source is
 [sunbird-tools/sunbird@2282a20f](https://github.com/sunbird-tools/sunbird/tree/2282a20fdf4fae8c2e643df545e6d4b140d5b497/plugins/read-all).
 
 SHA-256: `43af966b60242c812ad8a2914249bd0047b255686bcbb191e35f1cfd911a3f42`
+
+## message-logger
+
+Written by amaanq in [sunbird-tools/plugins](https://github.com/sunbird-tools/plugins/tree/2932af1/message-logger) (0.4.16).
+This build, 0.4.17 in [`message-logger/`](message-logger), changes one thing: a deleted message no longer sets a tint.
+On some Discord builds Sunbird draws that tint as a solid red background over the whole message instead of a faint wash.
+The red "Deleted · time" line under the message stays.
+
+SHA-256: `96e94ec77e564e901a7c3666005c7ed3daec84f99758774189837cffc69a0ef7`
 
 ## License
 

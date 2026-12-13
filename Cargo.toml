@@ -1,5 +1,5 @@
 [workspace]
-members  = [ "read-all", "view-icons-plus" ]
+members  = [ "message-logger", "read-all", "view-icons-plus" ]
 resolver = "3"
 
 [workspace.package]
