@@ -6,11 +6,13 @@ Prebuilt [Sunbird](https://github.com/sunbird-tools/sunbird) plugins.
 |---|---|---|
 | [`read-all.wasm`](read-all.wasm) | 1.3.2 | Adds a "Read All" button under Home in the server list that marks every server as read, including channels never opened (desktop only) |
 | [`message-logger.wasm`](message-logger.wasm) | 0.4.17 | Keeps deleted messages and edit history. Deleted messages get a red "Deleted · time" line but no red background |
+| [`fakenitro.wasm`](fakenitro.wasm) | 0.7.8 | Unlocks Nitro stream quality, themes and app icons, sends custom emojis and stickers as links, and renders fake emojis, stickers and GIFs as real ones |
+| [`platform-indicators.wasm`](platform-indicators.wasm) | 1.0.2 | Shows which devices people are online from: desktop, mobile, web or console |
 | [`view-icons-plus.wasm`](view-icons-plus.wasm) | 1.0.1 | Adds "View Avatar" and "View Banner" to a person's context menu and "View Icon" and "View Banner" to a server's, like Vencord's ViewIcons (desktop only) |
 
 ## Requirements
 
-Built for Sunbird `2026.12.12.2131` (commit [`2282a20f`](https://github.com/sunbird-tools/sunbird/commit/2282a20fdf4fae8c2e643df545e6d4b140d5b497)) or later.
+`fakenitro` and `platform-indicators` are the official builds and need Sunbird `2026.12.06.2239` or later. The others are built for Sunbird `2026.12.12.2131` (commit [`2282a20f`](https://github.com/sunbird-tools/sunbird/commit/2282a20fdf4fae8c2e643df545e6d4b140d5b497)) or later.
 
 ## Install
 
@@ -80,6 +82,37 @@ This build, 0.4.17 in [`message-logger/`](message-logger), changes one thing: a 
 On some Discord builds Sunbird draws that tint as a solid red background over the whole message instead of a faint wash.
 
 SHA-256: `96e94ec77e564e901a7c3666005c7ed3daec84f99758774189837cffc69a0ef7`
+
+## fakenitro
+
+Written by mantikafasi in [sunbird-tools/plugins](https://github.com/sunbird-tools/plugins/tree/2932af1/fakenitro).
+This file is the unmodified 0.7.8 from the official registry (`https://plugins.sunbird.tools/fakenitro/0.7.8/plugin.wasm`).
+
+- Unlocks Nitro stream quality and Nitro themes and app icons on your side.
+- Sends custom and animated emojis and stickers you can't use as links, with the link hidden behind the emoji's name.
+- Shows emoji, sticker and GIF links others sent this way as the real thing.
+
+Settings include emoji and sticker size, the link text, which fakes to render, and whether to always send emojis as links.
+Using it goes against Discord's Terms of Service.
+
+SHA-256: `317fff8758eec87b03caa5b874892158c9fbf1fd54f8b87dad647024793907ec`
+
+## platform-indicators
+
+Written by yuax in [sunbird-tools/plugins](https://github.com/sunbird-tools/plugins/tree/2932af1/platform-indicators).
+This file is the unmodified 1.0.2 from the official registry (`https://plugins.sunbird.tools/platform-indicators/1.0.2/plugin.wasm`).
+
+Shows small icons for the devices someone is online from: desktop, mobile, web or console.
+
+| Setting | Default |
+|---|---|
+| Show in the member list | on |
+| Show in message headers | on |
+| Profile badges | on |
+| Ignore bots | on |
+| Show my own | on |
+
+SHA-256: `3e483ce6fdda6abfdc1b4fbecd321e8017787b31da5768d486732e47a16d4df0`
 
 ## License
 
