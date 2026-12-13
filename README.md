@@ -4,7 +4,7 @@ Prebuilt [Sunbird](https://github.com/sunbird-tools/sunbird) plugins.
 
 | File | Version | Description |
 |---|---|---|
-| [`read-all.wasm`](read-all.wasm) | 1.1.0 | Adds a "Read All" button under Home in the server list that marks every server as read (desktop only) |
+| [`read-all.wasm`](read-all.wasm) | 1.1.1 | Adds a "Read All" button under Home in the server list that marks every server as read (desktop only) |
 | [`view-icons-plus.wasm`](view-icons-plus.wasm) | 1.0.0 | Adds "View Avatar" and "View Banner" to a person's context menu and "View Icon" and "View Banner" to a server's, like Vencord's ViewIcons (desktop only) |
 
 ## Install
@@ -32,11 +32,13 @@ SHA-256: `45d01253b22e6218b7b80cea7e8f6c104e25056c9836e80297948febc8c7dd40`
 
 ## read-all
 
-`read-all` is written by acasamit and toxin.zero as part of Sunbird. Its source code is in
-[`sunbird-tools/sunbird/plugins/read-all`](https://github.com/sunbird-tools/sunbird/tree/ad03d8db1b5c075e0254d4c4a801d752c4f7d028/plugins/read-all).
-This file is the unmodified build published at `https://assets.sunbird.tools/plugins/read-all.wasm`.
+`read-all` is written by acasamit and toxin.zero as part of Sunbird. This build is version 1.1.1 from
+[sunbird-tools/sunbird@55a96c5d](https://github.com/sunbird-tools/sunbird/commit/55a96c5d71d1fc140a39c927909403e559067c48),
+unmodified, in [`read-all/`](read-all). It also marks servers whose only pings are in muted channels, which 1.1.0
+(the build still served at `assets.sunbird.tools`) skips. Built with the same command as `view-icons-plus`:
+`plugin-pack read-all/ --out dist`.
 
-SHA-256: `43af966b60242c812ad8a2914249bd0047b255686bcbb191e35f1cfd911a3f42`
+SHA-256: `1c7f5b5cdb99dca0e4f8ac34aaf74a8b49764a38e0b6450bf82f599710a919e8`
 
 ## License
 

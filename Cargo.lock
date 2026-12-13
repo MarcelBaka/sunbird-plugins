@@ -138,6 +138,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "read-all"
+version = "1.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
