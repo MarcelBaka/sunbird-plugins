@@ -55,10 +55,29 @@ SHA-256: `4c77574c5a0475b666615a2585b7bc85aca1d6c66a3ba22e109b51f8f444e6f1`
 
 ## message-logger
 
+Keeps messages after they are deleted and shows earlier versions of edited messages.
+
+- **Deleted messages** stay in the chat with a red "Deleted · time" line under them.
+- **Edited messages** show their earlier versions under the current text.
+- **Removed attachments**: attachments an edit took off a message stay in place.
+- **Message menu**: "Remove Deleted Message" hides one kept message; "Clear Message Logs" clears them all.
+
+Settings:
+
+| Setting | Default | What it does |
+|---|---|---|
+| Keep deleted messages | on | Keep deleted messages |
+| Keep edit history | on | Show earlier versions under edited messages |
+| Keep removed attachments | on | Leave attachments an edit took off in place |
+| Ignore bots | on | Skip messages sent by bots |
+| Ignore my messages | off | Skip edits and deletes of your own messages |
+| Ignored users / channels / servers | empty | IDs separated by commas or spaces |
+| Keep history across restarts | off | Save the history on this device |
+| Days to keep saved history | 30 | 0 keeps it until newer history pushes it out |
+
 Written by amaanq in [sunbird-tools/plugins](https://github.com/sunbird-tools/plugins/tree/2932af1/message-logger) (0.4.16).
 This build, 0.4.17 in [`message-logger/`](message-logger), changes one thing: a deleted message no longer sets a tint.
 On some Discord builds Sunbird draws that tint as a solid red background over the whole message instead of a faint wash.
-The red "Deleted · time" line under the message stays.
 
 SHA-256: `96e94ec77e564e901a7c3666005c7ed3daec84f99758774189837cffc69a0ef7`
 
