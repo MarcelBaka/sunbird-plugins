@@ -20,20 +20,26 @@ In Discord with Sunbird: Settings → Sunbird → Plugins → **Install from fil
 
 ## view-icons-plus
 
-Right click a person or a server and pick a "View …" row. The picture opens at full size in a Sunbird page, with buttons to open it in the browser or copy its link. Animated avatars, icons and banners open as GIF.
+Written by MarcelBaka for this repo, in [`view-icons-plus/`](view-icons-plus). It works like Vencord's ViewIcons.
+Desktop only.
 
-Settings: image format for still images (PNG, WebP or JPG) and image size (256 to 4096).
+Right click a person or a server and pick a row:
+
+| Where | Rows |
+|---|---|
+| A person (member list, message author, DM, voice channel) | View Avatar, View Banner |
+| A server in the server list | View Icon, View Banner |
+
+The picture opens at full size in a Sunbird page, with **Open in browser** and **Copy link** buttons.
+Animated avatars, icons and banners open as GIF. A person without an avatar gets Discord's default one;
+"No banner set" means there is none.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Image format | PNG | Format for still images: PNG, WebP or JPG |
+| Image size | 1024 | 256, 512, 1024, 2048 or 4096 |
 
 It reads `/users/{id}` and `/guilds/{id}` through Discord's own session (the `discord_read` grant) to find the picture.
-
-Source: [`view-icons-plus/`](view-icons-plus). To build it you need the toolchain in `rust-toolchain.toml`, binaryen's `wasm-opt`, and `plugin-pack` from the Sunbird commit pinned in `Cargo.toml`:
-
-```sh
-cargo install --locked --git https://github.com/sunbird-tools/sunbird --rev 2282a20fdf4fae8c2e643df545e6d4b140d5b497 plugin-pack
-plugin-pack view-icons-plus/ --out dist
-```
-
-On Windows with the GNU toolchain, set `CARGO_TARGET_DIR` to a plain path first, or the MinGW linker fails on `\\?\` paths.
 
 SHA-256: `9b23c11d5e52ddec4e24816d7fd80d87141ceab63a8a22845a7b210baffc9062`
 
@@ -113,6 +119,18 @@ Shows small icons for the devices someone is online from: desktop, mobile, web o
 | Show my own | on |
 
 SHA-256: `3e483ce6fdda6abfdc1b4fbecd321e8017787b31da5768d486732e47a16d4df0`
+
+## Building
+
+`read-all`, `message-logger` and `view-icons-plus` are built here from their folders. You need the toolchain in
+`rust-toolchain.toml`, binaryen's `wasm-opt`, and `plugin-pack` from the Sunbird commit pinned in `Cargo.toml`:
+
+```sh
+cargo install --locked --git https://github.com/sunbird-tools/sunbird --rev 2282a20fdf4fae8c2e643df545e6d4b140d5b497 plugin-pack
+plugin-pack read-all/ message-logger/ view-icons-plus/ --out dist
+```
+
+On Windows with the GNU toolchain, set `CARGO_TARGET_DIR` to a plain path first, or the MinGW linker fails on `\\?\` paths.
 
 ## License
 
